@@ -13,7 +13,7 @@
 <body>
 
 <nav>
-    <h2>🎓 Student System</h2>
+    <h2> Student System</h2>
 
     <div class="links">
         <a href="login.html" class="login">Login</a>

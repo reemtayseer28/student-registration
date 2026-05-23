@@ -6,7 +6,7 @@ if (!isset($_SESSION['admin'])) {
 
     exit();
 }
-include("config/db.php");
+require "db.php";
 
 
 if (isset($_POST['add'])) {
@@ -147,7 +147,9 @@ $list_result =
     </div>
 
     <div class="main">
-
+        <button id="darkModeBtn" class="btn">
+            🌙 Dark Mode
+        </button>
         <h1>Manage Prerequisites</h1>
 
         <div class="box">
@@ -267,7 +269,19 @@ $list_result =
         </div>
 
     </div>
+    <script>
 
+        document.getElementById(
+            "darkModeBtn"
+        ).onclick = function () {
+
+            document.body.classList.toggle(
+                "dark-mode"
+            );
+
+        }
+
+    </script>
 </body>
 
 </html>

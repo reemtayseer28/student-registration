@@ -1,10 +1,9 @@
 <?php
 session_start();
 
-include("config/db.php");
-include("language.php");
-include("translations.php");
-if(isset($_POST['login'])){
+require "db.php";
+
+if (isset($_POST['login'])) {
 
     $email = $_POST['email'];
     $password = $_POST['password'];
@@ -19,20 +18,24 @@ if(isset($_POST['login'])){
 
     $result = mysqli_stmt_get_result($stmt);
 
-    if(mysqli_num_rows($result) > 0){
+    if (mysqli_num_rows($result) > 0) {
 
         $user = mysqli_fetch_assoc($result);
 
-        if(password_verify($password, $user['password'])){
-if($email == "admin@gmail.com"){
+        if (password_verify($password, $user['password'])) {
 
-    $_SESSION['admin'] = true;
+            /* Admin Login */
 
-    header("Location:
-    admin-dashboard.php");
+            if ($email == "admin@gmail.com") {
 
-    exit();
-}
+                $_SESSION['admin'] = true;
+
+                header("Location: admin-dashboard.php");
+                exit();
+            }
+
+            /* Student Login */
+
             $_SESSION['student_id'] = $user['id'];
             $_SESSION['student_name'] = $user['name'];
 
@@ -41,88 +44,85 @@ if($email == "admin@gmail.com"){
 
         } else {
 
-            echo "<script>alert('Wrong Password');</script>";
+            echo "<script>
+                    alert('Wrong Password');
+                  </script>";
         }
 
     } else {
 
-        echo "<script>alert('Email Not Found');</script>";
+        echo "<script>
+                alert('Email Not Found');
+              </script>";
     }
 }
 ?>
 
 <!DOCTYPE html>
-<html lang="<?php echo $lang; ?>"
-      dir="<?php echo ($lang == 'ar') ? 'rtl' : 'ltr'; ?>">
+<html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login</title>
-<link rel="stylesheet" href="styles.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width,
+               initial-scale=1.0">
+
+    <title>Login</title>
+
+    <link rel="stylesheet" href="styles.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
 </head>
 
-<body class="login-page">
-<div class="language-switch">
+<body class="login">
 
-    <a href="?lang=en">English</a>
+    <div class="container">
 
-    |
+        <h1>Login</h1>
 
-    <a href="?lang=ar">العربية</a>
+        <form method="POST">
 
-</div>
-<div class="container">
+            <div class="input-group">
 
-    <h1>
-<?php
-echo $texts[$lang]['login'];
+                <label>Email</label>
 
-?>
-</h1>
-    <form method="POST">
+                <input type="email" name="email" required>
 
-        <div class="input-group">
-           <label>
-<?php
-echo ($lang == 'ar') ? 'البريد الإلكتروني' : 'Email';
-?>
-</label>
-            <input type="email" name="email" required>
-        </div>
+            </div>
 
-        <div class="input-group">
-            <label>
-<?php
-echo ($lang == 'ar') ? 'كلمة المرور' : 'Password';
-?>
-</label>
-            <input type="password" name="password" required>
-        </div>
+            <div class="input-group">
 
-        <button type="submit" name="login">
-<?php
-echo ($lang == 'ar') ? 'تسجيل الدخول' : 'Login';
-?>
-        </button>
+                <label>Password</label>
 
-        <div class="footer">
-           <?php
-echo ($lang == 'ar')
-? 'لا تملك حساب؟'
-: "Don't have an account?";
-?>
-            <a href="signup.php"><?php
-echo ($lang == 'ar')
-? 'إنشاء حساب'
-: 'Sign Up';
-?></a>
-        </div>
+                <input type="password" name="password" required>
 
-    </form>
+            </div>
 
-</div>
+            <button type="submit" name="login" class="login-btn">
+
+                Login
+
+            </button>
+
+            <div class="footer">
+
+                Don't have an account?
+
+                <a href="signup.php">
+                    Sign Up
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
 
 </body>
+
 </html>

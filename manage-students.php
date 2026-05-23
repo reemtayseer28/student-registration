@@ -6,7 +6,7 @@ if (!isset($_SESSION['admin'])) {
 
     exit();
 }
-include("config/db.php");
+require "db.php";
 
 $sql = "
 SELECT students.id,
@@ -73,7 +73,9 @@ $result = mysqli_query($conn, $sql);
     </div>
 
     <div class="main">
-
+        <button id="darkModeBtn" class="btn">
+            🌙 Dark Mode
+        </button>
         <h1>Manage Students</h1>
 
         <div class="table-box">
@@ -121,7 +123,19 @@ $result = mysqli_query($conn, $sql);
         </div>
 
     </div>
+    <script>
 
+        document.getElementById(
+            "darkModeBtn"
+        ).onclick = function () {
+
+            document.body.classList.toggle(
+                "dark-mode"
+            );
+
+        }
+
+    </script>
 </body>
 
 </html>

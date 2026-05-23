@@ -1,16 +1,16 @@
 <?php
 session_start();
-if(!isset($_SESSION['admin'])){
+if (!isset($_SESSION['admin'])) {
 
     header("Location: login.php");
 
     exit();
 }
-include("config/db.php");
+require "db.php";
 
 /* Add Course */
 
-if(isset($_POST['add_course'])){
+if (isset($_POST['add_course'])) {
 
     $course_code = $_POST['course_code'];
     $title = $_POST['title'];
@@ -25,15 +25,17 @@ if(isset($_POST['add_course'])){
 
     $stmt = mysqli_prepare($conn, $sql);
 
-    mysqli_stmt_bind_param($stmt,
-                           "sssii",
-                           $course_code,
-                           $title,
-                           $description,
-                           $credits,
-                           $capacity);
+    mysqli_stmt_bind_param(
+        $stmt,
+        "sssii",
+        $course_code,
+        $title,
+        $description,
+        $credits,
+        $capacity
+    );
 
-    if(mysqli_stmt_execute($stmt)){
+    if (mysqli_stmt_execute($stmt)) {
 
         echo "<script>
                 alert('Course Added Successfully');
@@ -49,7 +51,7 @@ if(isset($_POST['add_course'])){
 
 /* Delete Course */
 
-if(isset($_POST['delete'])){
+if (isset($_POST['delete'])) {
 
     $course_id = $_POST['course_id'];
 
@@ -57,12 +59,16 @@ if(isset($_POST['delete'])){
                    WHERE id = ?";
 
     $stmt_delete =
-    mysqli_prepare($conn,
-                   $delete_sql);
+        mysqli_prepare(
+            $conn,
+            $delete_sql
+        );
 
-    mysqli_stmt_bind_param($stmt_delete,
-                           "i",
-                           $course_id);
+    mysqli_stmt_bind_param(
+        $stmt_delete,
+        "i",
+        $course_id
+    );
 
     mysqli_stmt_execute($stmt_delete);
 
@@ -80,172 +86,165 @@ $result = mysqli_query($conn, $sql);
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport"
-      content="width=device-width,
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,
                initial-scale=1.0">
 
-<title>Manage Courses</title>
+    <title>Manage Courses</title>
 
-<link rel="preconnect"
-      href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
 
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
 
-<div class="sidebar">
+    <div class="sidebar">
 
-    <h2>Admin Panel</h2>
+        <h2>Admin Panel</h2>
 
-    <a href="admin-dashboard.php">
-        Dashboard
-    </a>
+        <a href="admin-dashboard.php">
+            Dashboard
+        </a>
 
-    <a href="manage-courses.php"
-       class="active">
+        <a href="manage-courses.php" class="active">
 
-       Manage Courses
+            Manage Courses
 
-    </a>
+        </a>
 
-    <a href="manage-prerequisites.php">
-        Prerequisites
-    </a>
+        <a href="manage-prerequisites.php">
+            Prerequisites
+        </a>
 
-    <a href="manage-students.php">
-        Students
-    </a>
+        <a href="manage-students.php">
+            Students
+        </a>
 
-    <a href="registration-overview.php">
-        Registrations
-    </a>
+        <a href="registration-overview.php">
+            Registrations
+        </a>
 
-    <a href="logout.php">
-        Logout
-    </a>
-
-</div>
-
-<div class="main">
-
-    <h1>Manage Courses</h1>
-
-    <div class="box">
-
-        <form method="POST">
-
-            <input type="text"
-                   name="course_code"
-                   placeholder="Course Code"
-                   required>
-
-            <input type="text"
-                   name="title"
-                   placeholder="Course Title"
-                   required>
-
-            <input type="text"
-                   name="description"
-                   placeholder="Description"
-                   required>
-
-            <input type="number"
-                   name="credits"
-                   placeholder="Credits"
-                   required>
-
-            <input type="number"
-                   name="capacity"
-                   placeholder="Capacity"
-                   required>
-
-            <button type="submit"
-                    name="add_course"
-                    class="add-btn">
-
-                Add Course
-
-            </button>
-
-        </form>
+        <a href="logout.php">
+            Logout
+        </a>
 
     </div>
 
-    <div class="box">
+    <div class="main">
+        <button id="darkModeBtn" class="btn">
+            🌙 Dark Mode
+        </button>
+        <h1>Manage Courses</h1>
 
-        <table>
+        <div class="box">
 
-            <tr>
+            <form method="POST">
 
-                <th>Code</th>
-                <th>Title</th>
-                <th>Description</th>
-                <th>Credits</th>
-                <th>Capacity</th>
-                <th>Action</th>
+                <input type="text" name="course_code" placeholder="Course Code" required>
 
-            </tr>
+                <input type="text" name="title" placeholder="Course Title" required>
 
-            <?php while($row =
-                  mysqli_fetch_assoc($result)){ ?>
+                <input type="text" name="description" placeholder="Description" required>
 
-            <tr>
+                <input type="number" name="credits" placeholder="Credits" required>
 
-                <td>
-                    <?php echo $row['course_code']; ?>
-                </td>
+                <input type="number" name="capacity" placeholder="Capacity" required>
 
-                <td>
-                    <?php echo $row['title']; ?>
-                </td>
+                <button type="submit" name="add_course" class="add-btn">
 
-                <td>
-                    <?php echo $row['description']; ?>
-                </td>
+                    Add Course
 
-                <td>
-                    <?php echo $row['credits']; ?>
-                </td>
+                </button>
 
-                <td>
-                    <?php echo $row['capacity']; ?>
-                </td>
+            </form>
 
-                <td>
+        </div>
 
-                    <form method="POST">
+        <div class="box">
 
-                        <input type="hidden"
-                               name="course_id"
+            <table>
 
-                               value="<?php echo $row['id']; ?>">
+                <tr>
 
-                        <button type="submit"
-                                name="delete"
-                                class="delete-btn">
+                    <th>Code</th>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Credits</th>
+                    <th>Capacity</th>
+                    <th>Action</th>
 
-                            Delete
+                </tr>
 
-                        </button>
+                <?php while (
+                    $row =
+                    mysqli_fetch_assoc($result)
+                ) { ?>
 
-                    </form>
+                    <tr>
 
-                </td>
+                        <td>
+                            <?php echo $row['course_code']; ?>
+                        </td>
 
-            </tr>
+                        <td>
+                            <?php echo $row['title']; ?>
+                        </td>
 
-            <?php } ?>
+                        <td>
+                            <?php echo $row['description']; ?>
+                        </td>
 
-        </table>
+                        <td>
+                            <?php echo $row['credits']; ?>
+                        </td>
+
+                        <td>
+                            <?php echo $row['capacity']; ?>
+                        </td>
+
+                        <td>
+
+                            <form method="POST">
+
+                                <input type="hidden" name="course_id" value="<?php echo $row['id']; ?>">
+
+                                <button type="submit" name="delete" class="delete-btn">
+
+                                    Delete
+
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                <?php } ?>
+
+            </table>
+
+        </div>
 
     </div>
+    <script>
 
-</div>
+        document.getElementById(
+            "darkModeBtn"
+        ).onclick = function () {
 
+            document.body.classList.toggle(
+                "dark-mode"
+            );
+
+        }
+
+    </script>
 </body>
+
 </html>
